@@ -27,9 +27,10 @@ import {
 
 const VERSION = "1.0.0";
 
-const server = new McpServer({
-    name: "dialogue-editor",
-    version: VERSION,
+const server = new McpServer({ name: "dialogue-editor", version: VERSION }, {
+    instructions:
+        "每个工具都显式传工程文件路径，服务无状态。工程文件 .dialogue.json 是唯一权威，.gml 只是导出产物。"
+        + "写操作与编辑器共用同一套逻辑，结果与手工操作一致。旧版 .gml 工程只读，需要先另存为 .dialogue.json。",
 });
 
 // ---------- 基础设施 ----------
@@ -85,7 +86,7 @@ function issuesText(issues: ValidationIssue[]): string {
 
 server.tool(
     "project_info",
-    "读取对话工程概览：元数据、各类节点统计、变量列表与结构校验结果",
+    "读工程概览：元数据、各类节点统计、变量表与校验结果",
     { path: z.string().describe("工程文件绝对路径（.dialogue.json 或旧版 .gml）") },
     ({ path }) => {
         try {
@@ -186,7 +187,7 @@ server.tool(
 
 server.tool(
     "connect",
-    "在两个节点之间建立连线。type=true/false 仅用于条件节点；同一条件节点的同类型边会被覆盖",
+    "在两个节点之间建立连线。type 取 default/true/false，true/false 仅用于条件节点；同一条件节点的同类型边会被覆盖",
     {
         path: z.string().describe("工程文件路径"),
         fromId: z.number(),
@@ -239,7 +240,7 @@ server.tool(
 
 server.tool(
     "upsert_variable",
-    "新建或更新自定义变量（按变量名匹配，存在则更新，否则新建）。变量名须为合法 GML 标识符；type 切换时值会自动转换",
+    "按变量名新建或更新自定义变量，名字须为合法 GML 标识符；type 切换时值自动转换",
     {
         path: z.string().describe("工程文件路径"),
         name: z.string().describe("变量名（如 eventDialogNothing）"),
